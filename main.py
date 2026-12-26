@@ -385,7 +385,7 @@ def dub_srt_with_omnivoice(
 # Пример использования
 if __name__ == "__main__":
     result = video_to_text(
-        video_path="video.mp4",
+        video_path="/content/video.mp4",
         model_size="small",
         language="en",
         keep_audio=False,
