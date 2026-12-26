@@ -384,29 +384,29 @@ def dub_srt_with_omnivoice(
 
 # Пример использования
 if __name__ == "__main__":
-    # result = video_to_text(
-    #     video_path="video.mp4",
-    #     model_size="small",
-    #     language="en",
-    #     keep_audio=False,
-    #     srt_path="output.srt",
-    #     txt_path="output.txt",
-    #     word_timestamps=False,
-    # )
-    #
-    # for seg in result["segments"]:
-    #     print(f"[{format_time(seg['start'])} --> {format_time(seg['end'])}] {seg['text'].strip()}")
-    #
-    # # + перевод через tyler-tokens.life
-    # translate_with_deepseek(
-    #     txt_path="output.txt",
-    #     output_txt_path="output_ru.txt",
-    #     output_srt_path="output_ru.srt",
-    #     model="claude-opus-5.5",
-    #     base_url="https://tyler-tokens.life/v1",
-    #     api_key="sk-tyl-8b18cba065f5e47ba4256ec827a6d054976dabb52c172558",  # лучше через env
-    # )
-    # print("Перевод сохранён: output_ru.txt, output_ru.srt")
+    result = video_to_text(
+        video_path="video.mp4",
+        model_size="small",
+        language="en",
+        keep_audio=False,
+        srt_path="output.srt",
+        txt_path="output.txt",
+        word_timestamps=False,
+    )
+    
+    for seg in result["segments"]:
+        print(f"[{format_time(seg['start'])} --> {format_time(seg['end'])}] {seg['text'].strip()}")
+    
+    # + перевод через tyler-tokens.life
+    translate_with_deepseek(
+        txt_path="output.txt",
+        output_txt_path="output_ru.txt",
+        output_srt_path="output_ru.srt",
+        model="claude-opus-5.5",
+        base_url="https://tyler-tokens.life/v1",
+        api_key="sk-tyl-8b18cba065f5e47ba4256ec827a6d054976dabb52c172558",  # лучше через env
+    )
+    print("Перевод сохранён: output_ru.txt, output_ru.srt")
 
     dub_srt_with_omnivoice(
         srt_path="output_ru.srt",
