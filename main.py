@@ -332,18 +332,20 @@ def dub_srt_with_omnivoice(
 
         # 4. Подгоняем уже очищенное аудио под тайминг SRT
         actual_duration = len(seg_audio) / 1000.0
-        MIN_FILL_RATIO = 0.87
+        MAX_SPEED_CHANGE = 0.3   # максимум ±30%
 
         if actual_duration > 0 and target_duration > 0:
-            # + целевая длина речи с учётом минимального заполнения
-            min_speech_duration = target_duration * MIN_FILL_RATIO
+            # желаемый коэффициент, чтобы точно попасть в target_duration
+            speed_factor = actual_duration / target_duration
 
-            if actual_duration < min_speech_duration:
-                # речь слишком короткая → замедляем до min_speech_duration
-                speed_factor = actual_duration / min_speech_duration
-            else:
-                # речь длиннее или равна min_speech_duration → ускоряем до target_duration
-                speed_factor = actual_duration / target_duration
+            # ограничиваем: не быстрее 1.2 и не медленнее 1/1.2 ≈ 0.8333
+            min_factor = 1.0 / (1.0 + MAX_SPEED_CHANGE)   # 0.8333...
+            max_factor = 1.0 + MAX_SPEED_CHANGE           # 1.2
+
+            if speed_factor < min_factor:
+                speed_factor = min_factor
+            elif speed_factor > max_factor:
+                speed_factor = max_factor
 
             if abs(speed_factor - 1.0) > 0.001:
                 temp_fast = f"temp_fast_{idx}.wav"
@@ -354,6 +356,7 @@ def dub_srt_with_omnivoice(
                     f"    Скорость x{speed_factor:.3f}: "
                     f"{actual_duration:.2f}s → {len(seg_audio) / 1000:.2f}s"
                 )
+
 
         # 5. Точное выравнивание длительности
         if len(seg_audio) > target_ms:
