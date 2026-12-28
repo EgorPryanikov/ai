@@ -283,7 +283,7 @@ def dub_srt_with_omnivoice(
     if not segments:
         raise ValueError("SRT не содержит валидных сегментов")
 
-    combined = AudioSegment.empty()
+    segments_audio = []
     cursor_ms = 0
 
     prompt = model.create_voice_clone_prompt(
@@ -300,8 +300,9 @@ def dub_srt_with_omnivoice(
               f"(цель: {target_duration:.2f}s)")
 
         # 1. Генерация
+        torch.cuda.empty_cache()
         audio = model.generate(text=text, voice_clone_prompt=prompt)
-
+        torch.cuda.empty_cache()
         temp_raw = f"temp_raw_{idx}.wav"
         sf.write(temp_raw, audio[0], 24000)
 
@@ -372,16 +373,15 @@ def dub_srt_with_omnivoice(
         gap_before_ms = start_ms - cursor_ms
 
         if gap_before_ms > 0:
-            combined += AudioSegment.silent(duration=gap_before_ms)
+            segments_audio.append(AudioSegment.silent(duration=gap_before_ms))
 
-        combined += seg_audio
+        segments_audio.append(seg_audio)
         cursor_ms = max(cursor_ms, start_ms) + len(seg_audio)
 
+    # после цикла
+    combined = sum(segments_audio, AudioSegment.empty())
     elapsed = time.perf_counter() - start_time
-    combined.export(
-        output_result,
-        format="wav"
-    )
+    combined.export(output_result, format="wav")
     print(f"Готово: {output_result}")
     print(f"Общее время работы: {elapsed:.2f} с ({elapsed / 60:.2f} мин)")
 
