@@ -413,6 +413,6 @@ if __name__ == "__main__":
         ref_audio="ref.wav",
         ref_text="Thank you for your investment into the Spring Boot Microservices course."
                  "Well, this course is not just a course, and I would like to tell you that this is a complete experience.",
-        output_result="out_result.wav",
+        output_result="/content/out_result.wav",
         model_name="k2-fsa/OmniVoice"
     )
